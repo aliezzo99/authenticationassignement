@@ -109,8 +109,8 @@ public class ApplicationDbContext : DbContext
                 Salary = 120000,
                 Position = "Engineering Manager",
                 Department = "Engineering",
-                HireDate = new DateTime(2020, 1, 15),
-                DateOfBirth = new DateTime(1985, 5, 10)
+                HireDate = DateTime.SpecifyKind(new DateTime(2020, 1, 15), DateTimeKind.Utc),
+                DateOfBirth = DateTime.SpecifyKind(new DateTime(1985, 5, 10), DateTimeKind.Utc)
             },
             new Employee
             {
@@ -124,8 +124,8 @@ public class ApplicationDbContext : DbContext
                 Salary = 80000,
                 Position = "Senior Software Engineer",
                 Department = "Engineering",
-                HireDate = new DateTime(2021, 3, 20),
-                DateOfBirth = new DateTime(1990, 8, 15)
+                HireDate = DateTime.SpecifyKind(new DateTime(2021, 3, 20), DateTimeKind.Utc),
+                DateOfBirth = DateTime.SpecifyKind(new DateTime(1990, 8, 15), DateTimeKind.Utc)
             },
             new Employee
             {
@@ -139,8 +139,8 @@ public class ApplicationDbContext : DbContext
                 Salary = 75000,
                 Position = "Software Engineer",
                 Department = "Engineering",
-                HireDate = new DateTime(2022, 6, 1),
-                DateOfBirth = new DateTime(1992, 12, 20)
+                HireDate = DateTime.SpecifyKind(new DateTime(2022, 6, 1), DateTimeKind.Utc),
+                DateOfBirth = DateTime.SpecifyKind(new DateTime(1992, 12, 20), DateTimeKind.Utc)
             },
             new Employee
             {
@@ -154,8 +154,8 @@ public class ApplicationDbContext : DbContext
                 Salary = 70000,
                 Position = "Product Designer",
                 Department = "Design",
-                HireDate = new DateTime(2021, 9, 10),
-                DateOfBirth = new DateTime(1993, 3, 25)
+                HireDate = DateTime.SpecifyKind(new DateTime(2021, 9, 10), DateTimeKind.Utc),
+                DateOfBirth = DateTime.SpecifyKind(new DateTime(1993, 3, 25), DateTimeKind.Utc)
             }
         );
     }

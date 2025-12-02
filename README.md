@@ -1,24 +1,27 @@
 # Employee Management System
 
-A full-stack web application for managing employee profiles, feedback, and absence requests with role-based access control.
+Hey! This is a full-stack HR application I built for managing employee profiles, feedback, and absence requests. It has role-based access control so different users can see different things depending on their role.
 
-## 🏗️ Architecture Overview
+## What's Inside?
 
-This application follows a clean, modular architecture:
+I built this with a clean, modular approach to keep things organized and maintainable.
 
-### Backend (ASP.NET Core)
-- **API-First Design**: RESTful API with OpenAPI/Swagger documentation
-- **Clean Architecture**: Separation of concerns with Models, DTOs, Services, and Controllers
-- **Entity Framework Code-First**: PostgreSQL database with automated migrations
-- **JWT Authentication**: Secure token-based authentication
-- **Role-Based Authorization**: Three roles with different permissions (Manager, Employee, CoWorker)
+### The Backend (ASP.NET Core)
 
-### Frontend (React TypeScript + Material-UI)
-- **Component-Based Architecture**: Reusable, generic components following DRY principles
-- **Type Safety**: Full TypeScript implementation
-- **Modern UI**: Material-UI component library
-- **Context API**: Global state management for authentication
-- **Protected Routes**: Route-level authorization
+The backend is built with ASP.NET Core 8.0 and follows some solid patterns:
+- RESTful API with Swagger docs (makes testing super easy)
+- Clean separation between Models, DTOs, Services, and Controllers
+- Entity Framework Code-First approach with PostgreSQL
+- JWT tokens for authentication
+- Three user roles: Manager, Employee, and CoWorker (each with different permissions)
+
+### The Frontend (React + TypeScript)
+
+For the UI, I went with React 18 and TypeScript:
+- Reusable components everywhere to keep things DRY
+- Material-UI for a modern, professional look
+- Context API for state management (kept it simple, no Redux needed here)
+- Protected routes so users only see what they're allowed to
 
 ### Tech Stack
 
@@ -30,240 +33,233 @@ This application follows a clean, modular architecture:
 - BCrypt for password hashing
 
 **Frontend:**
-- React 18+ with TypeScript
-- Material-UI (MUI)
+- React 18 with TypeScript
+- Material-UI (MUI) + MUI X Date Pickers
 - React Router v6
-- Axios for HTTP requests
-- Vite build tool
+- Axios for API calls
+- Vite for fast builds
 
-## 📋 Features
+## What Can You Do With It?
 
-### Role-Based Access Control
+### Role-Based Access
 
-1. **Manager**
-   - View all employee profiles with full access to sensitive data
-   - Edit any employee profile
-   - View and manage all absence requests (approve/reject)
-   - Leave feedback on employee profiles
+I implemented three different roles with specific permissions:
 
-2. **Employee**
-   - View own profile with full access to sensitive data
-   - Edit own profile
-   - View other employees' non-sensitive data
-   - Request absences
-   - View own absence requests
+**Managers** have full control:
+- Can see everyone's profiles (Managers, Employees, and CoWorkers)
+- Access to all sensitive data (salaries, addresses, phone numbers, etc.)
+- Can edit any employee's profile
+- Review and approve/reject absence requests
+- Leave feedback on employee profiles
 
-3. **CoWorker**
-   - View employee profiles (non-sensitive data only)
-   - Leave feedback on colleague profiles
-   - No access to sensitive data (salary, address, phone, date of birth)
+**Employees** have limited access:
+- Can only see their own profile (no peeking at others!)
+- Full access to their own sensitive data
+- Can edit their own information
+- Submit absence requests
+- View their request status
 
-### Core Functionality
+**CoWorkers** are somewhere in between:
+- Can see their own profile completely
+- Can view all Employee profiles but without sensitive data
+- Cannot see other CoWorkers or Managers
+- Can leave feedback on employee profiles
+- No editing permissions
 
-- **Employee Profiles**: View and edit employee information
-- **Sensitive Data Protection**: Automatic filtering based on user role
-- **Feedback System**: Colleagues can leave feedback on employee profiles
-- **Absence Management**: Request absences and manager approval workflow
-- **Secure Authentication**: JWT-based authentication with protected routes
+### Main Features
 
-## 🚀 Getting Started
+- Employee profiles with personal and professional info
+- Automatic data filtering based on who's logged in
+- Feedback system for peer reviews
+- Absence request workflow with manager approvals
+- Date pickers with validation (past dates for profiles, future dates for absences)
+- Toast notifications for all user actions
+- Secure JWT-based authentication
 
-### Prerequisites
+## Getting It Running
 
-- **.NET 8.0 SDK** - [Download](https://dotnet.microsoft.com/download/dotnet/8.0)
-- **Node.js 18+** and **npm** - [Download](https://nodejs.org/)
-- **PostgreSQL 14+** - [Download](https://www.postgresql.org/download/)
+### What You'll Need
 
-### Database Setup
+- .NET 8.0 SDK - [grab it here](https://dotnet.microsoft.com/download/dotnet/8.0)
+- Node.js 18+ and npm - [download here](https://nodejs.org/)
+- PostgreSQL 14+ - [get it here](https://www.postgresql.org/download/)
 
-1. **Install PostgreSQL** if not already installed
+### Setting Up the Database
 
-2. **Create the database:**
-   \`\`\`bash
-   # Connect to PostgreSQL
-   psql -U postgres
+First, make sure PostgreSQL is installed and running. Then:
 
-   # Create database
-   CREATE DATABASE employeemanagement;
-   \`\`\`
+```bash
+# Connect to PostgreSQL
+psql -U postgres
 
-3. **Update connection string** (if needed):
-   - Edit \`backend/EmployeeManagement/appsettings.json\`
-   - Update the \`DefaultConnection\` string with your PostgreSQL credentials
-   - Default: \`Host=localhost;Port=5432;Database=employeemanagement;Username=postgres;Password=postgres\`
+# Create the database
+CREATE DATABASE employeemanagement;
+```
+
+If your PostgreSQL username/password is different from `postgres/postgres`, just update the connection string in `backend/EmployeeManagement/appsettings.json`.
 
 ### Backend Setup
 
-1. **Navigate to backend directory:**
-   \`\`\`bash
-   cd backend/EmployeeManagement
-   \`\`\`
+```bash
+# Navigate to the backend folder
+cd backend/EmployeeManagement
 
-2. **Restore NuGet packages:**
-   \`\`\`bash
-   dotnet restore
-   \`\`\`
+# Restore packages
+dotnet restore
 
-3. **Apply database migrations:**
-   \`\`\`bash
-   dotnet ef database update
-   \`\`\`
+# Apply migrations (creates all the tables)
+dotnet ef database update
 
-   If \`dotnet ef\` is not installed:
-   \`\`\`bash
-   dotnet tool install --global dotnet-ef
-   \`\`\`
+# Run the server
+dotnet run
+```
 
-4. **Run the backend:**
-   \`\`\`bash
-   dotnet run
-   \`\`\`
+If you don't have `dotnet ef` installed, run:
+```bash
+dotnet tool install --global dotnet-ef
+```
 
-   The API will be available at \`http://localhost:5000\`
-   Swagger UI: \`http://localhost:5000/swagger\`
+The API will start at `http://localhost:5000` and you can play with it using Swagger at `http://localhost:5000/swagger`.
+
+**Heads up:** The first time you run the app, it'll automatically seed the database with test users so you can start testing right away!
 
 ### Frontend Setup
 
-1. **Navigate to frontend directory:**
-   \`\`\`bash
-   cd frontend
-   \`\`\`
+```bash
+# Go to the frontend folder
+cd frontend
 
-2. **Install dependencies:**
-   \`\`\`bash
-   npm install
-   \`\`\`
+# Install dependencies
+npm install
 
-3. **Run the development server:**
-   \`\`\`bash
-   npm run dev
-   \`\`\`
+# Start the dev server
+npm run dev
+```
 
-   The application will be available at \`http://localhost:3000\`
+The app will open at `http://localhost:3000` (or 3001 if 3000 is busy).
 
-## 👥 Test Accounts
+## Test Accounts
 
-The database is automatically seeded with test accounts:
+I've set up some test accounts so you can try out all the features:
 
-| Role      | Username  | Password      | Description                    |
-|-----------|-----------|---------------|--------------------------------|
-| Manager   | manager   | Password123!  | Full access to all features    |
-| Employee  | employee1 | Password123!  | Can manage own profile         |
-| Employee  | employee2 | Password123!  | Can manage own profile         |
-| CoWorker  | coworker  | Password123!  | Limited access, can give feedback |
+| Role      | Username  | Email               | Password      |
+|-----------|-----------|---------------------|---------------|
+| Manager   | manager   | manager@test.com    | Password123!  |
+| Employee  | employee1 | employee1@test.com  | Password123!  |
+| Employee  | employee2 | employee2@test.com  | Password123!  |
+| CoWorker  | coworker  | coworker@test.com   | Password123!  |
 
-## 🧪 Testing the Application
+You can log in with either the username or email - both work!
 
-### Test Scenarios
+## Try These Scenarios
 
-1. **Manager Role:**
-   - Login as \`manager\` / \`Password123!\`
-   - View all employees on the dashboard
-   - Click on any employee to see full profile (including sensitive data)
-   - Edit any employee's information
-   - View all absence requests
-   - Approve or reject pending absence requests
+### As a Manager
+Login with `manager` / `Password123!` and you'll be able to:
+- See all employees on the dashboard
+- Click any employee to view their full profile (including salary, address, etc.)
+- Edit anyone's information
+- See all absence requests across the company
+- Approve or reject pending requests
 
-2. **Employee Role:**
-   - Login as \`employee1\` / \`Password123!\`
-   - View your own profile with sensitive data
-   - Edit your own profile
-   - Click on other employees - sensitive data should be hidden
-   - Request a new absence (click "New Request")
-   - View your absence request status
+### As an Employee
+Login with `employee1` / `Password123!` and you can:
+- View your own complete profile
+- Edit your personal information
+- Request time off by clicking "New Request"
+- Check the status of your absence requests
+- That's it - you won't see other employees' profiles!
 
-3. **CoWorker Role:**
-   - Login as \`coworker\` / \`Password123!\`
-   - View employee profiles - sensitive fields (salary, address, phone, DOB) should be hidden
-   - Leave feedback on any employee profile
-   - Cannot edit any profiles
+### As a CoWorker
+Login with `coworker` / `Password123!` and try:
+- Viewing employee profiles (notice sensitive fields are hidden)
+- Leaving feedback on an employee's profile
+- You can't edit profiles or view other CoWorkers
 
-### Verifying Role-Based Access
+### Testing the Access Control
 
 **Sensitive Data Test:**
-- Login as \`coworker\`
-- View any employee profile
-- Verify that Phone, Address, Salary, and Date of Birth are NOT visible
-- Login as \`manager\` or the employee themselves
-- Verify that all fields ARE visible
+1. Login as `coworker`
+2. Click on any employee profile
+3. Notice that Phone, Address, Salary, and Date of Birth are hidden
+4. Logout and login as `manager`
+5. View the same profile - now you'll see everything!
 
 **Absence Workflow Test:**
-- Login as \`employee1\`
-- Navigate to your profile
-- Click "New Request" and submit an absence request
-- Logout and login as \`manager\`
-- View absence requests and approve/reject the request
-- Login back as \`employee1\`
-- Verify the request status changed
+1. Login as `employee1`
+2. Go to your profile and click "New Request"
+3. Submit an absence request for future dates
+4. Logout and login as `manager`
+5. Go to absence requests and approve/reject it
+6. Login back as `employee1` and check the updated status
 
-## 📁 Project Structure
+## Project Organization
 
-\`\`\`
+```
 ├── backend/
 │   └── EmployeeManagement/
 │       ├── Controllers/          # API endpoints
-│       ├── Models/               # Entity models
+│       ├── Models/               # Database entities
 │       ├── DTOs/                 # Data transfer objects
 │       ├── Services/             # Business logic
-│       ├── Data/                 # DbContext and database
-│       ├── Helpers/              # JWT helper
-│       └── Program.cs            # Application entry point
+│       ├── Data/                 # DbContext and seed data
+│       ├── Helpers/              # JWT utilities
+│       └── Program.cs            # App configuration
 │
 ├── frontend/
 │   └── src/
-│       ├── components/           # Reusable components
-│       │   ├── common/          # Generic UI components
-│       │   ├── employee/        # Employee-related components
-│       │   ├── feedback/        # Feedback components
-│       │   └── absence/         # Absence request components
-│       ├── pages/               # Page components
-│       ├── contexts/            # React contexts (Auth)
-│       ├── services/            # API service layer
-│       ├── types/               # TypeScript interfaces
-│       └── App.tsx              # Main app component
+│       ├── components/           # Reusable UI components
+│       │   ├── common/          # Generic components
+│       │   ├── employee/        # Employee features
+│       │   ├── feedback/        # Feedback system
+│       │   └── absence/         # Absence management
+│       ├── pages/               # Main pages
+│       ├── contexts/            # React context (Auth, Notifications)
+│       ├── services/            # API layer
+│       ├── types/               # TypeScript types
+│       └── App.tsx              # Root component
 │
 └── README.md
-\`\`\`
+```
 
-## 🏛️ Architecture Decisions
+## Design Decisions I Made
 
-### Backend Design Choices
+### Backend Choices
 
-1. **Service Layer Pattern**: Business logic separated from controllers for better testability and maintainability
+**Service Layer Pattern** - I separated business logic from controllers. This makes testing easier and keeps controllers thin.
 
-2. **DTO Pattern**: Separate DTOs from entities to control data exposure and prevent over-posting
+**DTO Pattern** - Using separate DTOs instead of exposing entities directly. This gives me control over what data gets sent to the frontend and prevents over-posting attacks.
 
-3. **Code-First Migrations**: Entity Framework migrations for version-controlled database schema
+**Code-First Migrations** - All database changes are tracked in code. Makes it easy to version control schema changes.
 
-4. **Seed Data**: Automatic database seeding on application start for easy testing
+**Automatic Seeding** - The app seeds test data on startup. No manual SQL scripts needed!
 
-5. **Role-Based Filtering**: Sensitive data filtering happens at the service layer, not the database level, for flexibility
+**Service-Level Filtering** - Sensitive data filtering happens in the service layer rather than the database. This gives me flexibility to change rules without touching queries.
 
-### Frontend Design Choices
+### Frontend Choices
 
-1. **Reusable Components**: Generic components (FormTextField, LoadingButton, PageCard) to avoid code duplication
+**Reusable Components** - I built generic components like `FormTextField`, `LoadingButton`, and `FormDatePicker` to avoid repeating code.
 
-2. **Component Composition**: Complex features built from smaller, focused components
+**Component Composition** - Complex features are built from smaller, focused components. Easier to maintain and test.
 
-3. **Context API**: Lightweight state management for authentication (avoiding unnecessary complexity)
+**Context API** - Kept state management simple with Context. No need for Redux complexity in this app.
 
-4. **Protected Routes**: Route-level authorization for security
+**Protected Routes** - Authorization happens at the route level. Users can't access pages they shouldn't see.
 
-5. **Type Safety**: Full TypeScript usage to catch errors at compile time
+**TypeScript Everywhere** - Catches bugs at compile time instead of runtime. Worth the extra typing!
 
-### Security Considerations
+### Security Stuff
 
-1. **JWT Tokens**: Secure, stateless authentication
-2. **Password Hashing**: BCrypt with automatic salting
-3. **CORS Configuration**: Restricted to frontend origin
-4. **Authorization Middleware**: Server-side enforcement of role permissions
-5. **No Sensitive Data Exposure**: CoWorkers cannot access sensitive fields
+- **JWT Tokens** for stateless authentication
+- **BCrypt hashing** with automatic salting for passwords
+- **CORS** restricted to the frontend URL only
+- **Server-side authorization** - never trust the client!
+- **Automatic filtering** of sensitive data based on user role
 
-## 🔧 Configuration
+## Configuration
 
-### Backend Configuration (appsettings.json)
+### Backend (appsettings.json)
 
-\`\`\`json
+```json
 {
   "ConnectionStrings": {
     "DefaultConnection": "Host=localhost;Port=5432;Database=employeemanagement;Username=postgres;Password=postgres"
@@ -274,130 +270,128 @@ The database is automatically seeded with test accounts:
     "Audience": "EmployeeManagementClient"
   }
 }
-\`\`\`
+```
 
-### Frontend Configuration (src/services/api.ts)
+### Frontend (src/services/api.ts)
 
-\`\`\`typescript
+```typescript
 const API_BASE_URL = 'http://localhost:5000/api';
-\`\`\`
+```
 
-## 🚧 Future Improvements
+## What I'd Add With More Time
 
-With more time, I would implement:
+**Testing** - Right now there are no tests (I know, I know). Would love to add:
+- Unit tests with xUnit for the backend
+- Integration tests with Testcontainers
+- Component tests with React Testing Library
+- E2E tests with Playwright
 
-1. **Testing**
-   - Unit tests for services and controllers (xUnit)
-   - Integration tests with Testcontainers
-   - Frontend component tests with React Testing Library
-   - E2E tests with Playwright
+**Cool Features** - Some ideas I had but didn't get to:
+- AI-powered feedback polishing using HuggingFace (make feedback more constructive)
+- Email notifications when absence requests get approved/rejected
+- Performance tracking over time
+- Bulk operations for managing multiple requests
+- Export reports to PDF or Excel
 
-2. **Enhanced Features**
-   - AI-powered feedback polishing using HuggingFace models
-   - Email notifications for absence approvals
-   - Employee performance tracking
-   - Bulk absence request management
-   - Export data to PDF/Excel
+**Performance** - For a larger scale deployment:
+- Redis caching for frequently accessed data
+- Pagination on the employee list (right now it loads everything)
+- Lazy loading for big datasets
+- Optimistic UI updates for better UX
 
-3. **Performance Optimizations**
-   - Redis caching for frequently accessed data
-   - Pagination for employee lists
-   - Lazy loading for large datasets
-   - Optimistic UI updates
+**Security Improvements**:
+- Refresh tokens (right now tokens expire but there's no refresh mechanism)
+- Rate limiting to prevent abuse
+- Audit logging to track who changed what
+- Two-factor authentication
 
-4. **Security Enhancements**
-   - Refresh token implementation
-   - Rate limiting
-   - Audit logging
-   - Two-factor authentication
+**DevOps**:
+- Docker containers for easier deployment
+- CI/CD pipeline (GitHub Actions maybe?)
+- Kubernetes manifests for production
+- Automated database backups
 
-5. **DevOps**
-   - Docker containerization
-   - CI/CD pipeline
-   - Kubernetes deployment
-   - Automated database backups
+**Code Quality**:
+- More comprehensive validation and error handling
+- Better API documentation with request/response examples
+- Code coverage reports
+- Performance monitoring
 
-6. **Code Quality**
-   - Additional validation and error handling
-   - Comprehensive API documentation with examples
-   - Code coverage reports
-   - Performance monitoring
+## API Documentation
 
-## 📝 API Documentation
-
-Once the backend is running, access the interactive API documentation at:
+Once you have the backend running, check out the interactive docs at:
 - **Swagger UI**: http://localhost:5000/swagger
 
-### Key Endpoints
+### Main Endpoints
 
-- \`POST /api/auth/login\` - User authentication
-- \`GET /api/employees\` - Get all employees
-- \`GET /api/employees/{id}\` - Get employee by ID
-- \`PUT /api/employees/{id}\` - Update employee
-- \`GET /api/feedbacks/employee/{employeeId}\` - Get employee feedback
-- \`POST /api/feedbacks\` - Create feedback
-- \`GET /api/absences\` - Get absence requests
-- \`POST /api/absences\` - Create absence request
-- \`PUT /api/absences/{id}/status\` - Update absence status (Manager only)
+- `POST /api/auth/login` - Login with username or email
+- `GET /api/employees` - Get employees (filtered by your role)
+- `GET /api/employees/{id}` - Get a specific employee
+- `PUT /api/employees/{id}` - Update employee info
+- `GET /api/feedbacks/employee/{employeeId}` - Get feedback for an employee
+- `POST /api/feedbacks` - Leave feedback
+- `GET /api/absences` - Get absence requests
+- `POST /api/absences` - Create an absence request
+- `PUT /api/absences/{id}/status` - Approve/reject a request (Managers only)
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
-### Database Connection Issues
-- Ensure PostgreSQL is running: \`sudo service postgresql status\`
-- Check connection string in appsettings.json
-- Verify database exists: \`psql -U postgres -l\`
+**Can't connect to the database?**
+- Check if PostgreSQL is running: `sudo service postgresql status` (or `pg_ctl status` on Windows)
+- Verify your connection string in `appsettings.json`
+- Make sure the database exists: `psql -U postgres -l`
 
-### Migration Issues
-\`\`\`bash
-# Reset migrations if needed
+**Migration issues?**
+If things get messy, you can reset everything:
+```bash
 dotnet ef database drop
 dotnet ef migrations remove
 dotnet ef migrations add InitialCreate
 dotnet ef database update
-\`\`\`
+```
 
-### Port Already in Use
-- Backend: Change port in \`Properties/launchSettings.json\`
-- Frontend: Change port in \`vite.config.ts\`
+**Port already in use?**
+- Backend: Change the port in `Properties/launchSettings.json`
+- Frontend: Update `vite.config.ts`
 
-### CORS Errors
-- Ensure backend is running before frontend
-- Check CORS policy in \`Program.cs\` matches frontend URL
+**Getting CORS errors?**
+- Make sure the backend is running before you start the frontend
+- Check that the CORS policy in `Program.cs` includes your frontend URL
 
-## 👨‍💻 Development
+## Development Mode
 
-### Running in Development Mode
+For development with hot reload:
 
 **Backend:**
-\`\`\`bash
+```bash
 cd backend/EmployeeManagement
 dotnet watch run
-\`\`\`
+```
 
 **Frontend:**
-\`\`\`bash
+```bash
 cd frontend
 npm run dev
-\`\`\`
+```
 
-### Building for Production
+## Production Build
 
 **Backend:**
-\`\`\`bash
+```bash
 cd backend/EmployeeManagement
 dotnet publish -c Release
-\`\`\`
+```
 
 **Frontend:**
-\`\`\`bash
+```bash
 cd frontend
 npm run build
-\`\`\`
+```
 
-## 📄 License
+## About This Project
 
-This project is created as a technical assessment for NEWWORK.
+This was built as a technical assessment for NEWWORK. Had fun working on it!
 
 ---
 
-**Built with ❤️ using ASP.NET Core, React, TypeScript, and Material-UI**
+Built with ASP.NET Core, React, TypeScript, and Material-UI

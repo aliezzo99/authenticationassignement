@@ -36,9 +36,10 @@ const LoginPage = () => {
         alignItems: 'center',
         justifyContent: 'center',
         bgcolor: 'grey.100',
+        width: "100vw"
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, maxWidth: 400, width: '100%' }}>
+      <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: { xs: '90%', sm: 400 } }}>
         <Typography variant="h4" component="h1" gutterBottom align="center">
           Employee Management
         </Typography>
@@ -54,7 +55,7 @@ const LoginPage = () => {
 
         <form onSubmit={handleSubmit}>
           <FormTextField
-            label="Username"
+            label="Username or Email"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
@@ -80,15 +81,6 @@ const LoginPage = () => {
             Sign In
           </LoadingButton>
         </form>
-
-        <Box sx={{ mt: 3 }}>
-          <Typography variant="caption" color="text.secondary">
-            <strong>Test Accounts:</strong><br />
-            Manager: manager / Password123!<br />
-            Employee: employee1 / Password123!<br />
-            CoWorker: coworker / Password123!
-          </Typography>
-        </Box>
       </Paper>
     </Box>
   );

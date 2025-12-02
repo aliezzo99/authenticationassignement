@@ -16,7 +16,7 @@ const Layout = ({ children }: LayoutProps) => {
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: "100vw" }}>
       <AppBar position="static">
         <Toolbar>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
@@ -25,7 +25,7 @@ const Layout = ({ children }: LayoutProps) => {
           {user && (
             <>
               <Typography variant="body2" sx={{ mr: 2 }}>
-                {user.username} ({user.role})
+                {user.role}
               </Typography>
               <Button color="inherit" onClick={handleLogout}>
                 Logout

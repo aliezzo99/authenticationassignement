@@ -52,11 +52,22 @@ public class AbsenceService : IAbsenceService
         if (employee == null)
             return null;
 
+        // Validate dates are not in the past
+        var today = DateTime.UtcNow.Date;
+        if (createDto.StartDate.Date < today)
+            throw new ArgumentException("Start date must be today or in the future");
+
+        if (createDto.EndDate.Date < today)
+            throw new ArgumentException("End date must be today or in the future");
+
+        if (createDto.EndDate.Date < createDto.StartDate.Date)
+            throw new ArgumentException("End date must be after or equal to start date");
+
         var absenceRequest = new AbsenceRequest
         {
             EmployeeId = employeeId,
-            StartDate = createDto.StartDate,
-            EndDate = createDto.EndDate,
+            StartDate = DateTime.SpecifyKind(createDto.StartDate, DateTimeKind.Utc),
+            EndDate = DateTime.SpecifyKind(createDto.EndDate, DateTimeKind.Utc),
             Reason = createDto.Reason,
             Status = "Pending",
             RequestedAt = DateTime.UtcNow

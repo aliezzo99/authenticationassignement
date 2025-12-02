@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Stack, Alert, Box } from '@mui/material';
+import { Stack, Box } from '@mui/material';
 import type { Employee, UpdateEmployee } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotification } from '../../contexts/NotificationContext';
 import PageCard from '../common/PageCard';
 import FormTextField from '../common/FormTextField';
+import FormDatePicker from '../common/FormDatePicker';
 import LoadingButton from '../common/LoadingButton';
 import api from '../../services/api';
+import dayjs from 'dayjs';
 
 interface EmployeeProfileProps {
   employeeId: number;
@@ -14,6 +17,7 @@ interface EmployeeProfileProps {
 
 const EmployeeProfile = ({ employeeId, onUpdate }: EmployeeProfileProps) => {
   const { user } = useAuth();
+  const { showSuccess, showError } = useNotification();
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [formData, setFormData] = useState<UpdateEmployee>({
     firstName: '',
@@ -29,8 +33,6 @@ const EmployeeProfile = ({ employeeId, onUpdate }: EmployeeProfileProps) => {
   });
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const canEdit = user?.role === 'Manager' || employee?.userId === user?.userId;
   const canViewSensitiveData = user?.role === 'Manager' || employee?.userId === user?.userId;
@@ -66,18 +68,28 @@ const EmployeeProfile = ({ employeeId, onUpdate }: EmployeeProfileProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
     setLoading(true);
+
+    // Validate dates are in the past
+    if (formData.hireDate && dayjs(formData.hireDate).isAfter(dayjs())) {
+      showError('Hire date must be in the past');
+      setLoading(false);
+      return;
+    }
+    if (formData.dateOfBirth && dayjs(formData.dateOfBirth).isAfter(dayjs())) {
+      showError('Date of birth must be in the past');
+      setLoading(false);
+      return;
+    }
 
     try {
       await api.updateEmployee(employeeId, formData);
-      setSuccess('Profile updated successfully!');
+      showSuccess('Profile updated successfully!');
       setIsEditing(false);
       loadEmployee();
       onUpdate?.();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update profile');
+      showError(err.response?.data?.message || 'Failed to update profile');
     } finally {
       setLoading(false);
     }
@@ -96,9 +108,6 @@ const EmployeeProfile = ({ employeeId, onUpdate }: EmployeeProfileProps) => {
         ) : null
       }
     >
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
-
       <form onSubmit={handleSubmit}>
         <Stack spacing={1}>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -153,13 +162,13 @@ const EmployeeProfile = ({ employeeId, onUpdate }: EmployeeProfileProps) => {
               />
             </Box>
             <Box sx={{ flex: '1 1 300px' }}>
-              <FormTextField
+              <FormDatePicker
                 label="Hire Date"
-                type="date"
-                value={formData.hireDate ? formData.hireDate.split('T')[0] : ''}
-                onChange={(e) => handleChange('hireDate', e.target.value)}
+                value={formData.hireDate ? formData.hireDate.split('T')[0] : null}
+                onChange={(value) => handleChange('hireDate', value)}
                 disabled={!isEditing}
-                InputLabelProps={{ shrink: true }}
+                disableFuture
+                helperText="Hire date must be in the past"
               />
             </Box>
           </Box>
@@ -177,13 +186,13 @@ const EmployeeProfile = ({ employeeId, onUpdate }: EmployeeProfileProps) => {
                   />
                 </Box>
                 <Box sx={{ flex: '1 1 300px' }}>
-                  <FormTextField
+                  <FormDatePicker
                     label="Date of Birth"
-                    type="date"
-                    value={formData.dateOfBirth ? formData.dateOfBirth.split('T')[0] : ''}
-                    onChange={(e) => handleChange('dateOfBirth', e.target.value)}
+                    value={formData.dateOfBirth ? formData.dateOfBirth.split('T')[0] : null}
+                    onChange={(value) => handleChange('dateOfBirth', value)}
                     disabled={!isEditing}
-                    InputLabelProps={{ shrink: true }}
+                    disableFuture
+                    helperText="Date of birth must be in the past"
                   />
                 </Box>
               </Box>

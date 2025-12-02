@@ -8,7 +8,6 @@ import {
   TableRow,
   Paper,
   Chip,
-  Alert,
   Box,
   Stack,
   CircularProgress,
@@ -20,18 +19,20 @@ import {
 } from '@mui/material';
 import type { AbsenceRequest, CreateAbsenceRequest } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNotification } from '../../contexts/NotificationContext';
 import PageCard from '../common/PageCard';
 import FormTextField from '../common/FormTextField';
+import FormDatePicker from '../common/FormDatePicker';
 import LoadingButton from '../common/LoadingButton';
 import api from '../../services/api';
+import dayjs from 'dayjs';
 
 const AbsenceRequests = () => {
   const { user } = useAuth();
+  const { showSuccess, showError } = useNotification();
   const [absences, setAbsences] = useState<AbsenceRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formData, setFormData] = useState<CreateAbsenceRequest>({
     startDate: '',
@@ -60,18 +61,47 @@ const AbsenceRequests = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
     setSubmitting(true);
+
+    // Validate dates
+    if (!formData.startDate || !formData.endDate) {
+      showError('Please select both start and end dates');
+      setSubmitting(false);
+      return;
+    }
+
+    const startDate = dayjs(formData.startDate);
+    const endDate = dayjs(formData.endDate);
+    const today = dayjs().startOf('day');
+
+    // Validate dates are not in the past
+    if (startDate.isBefore(today)) {
+      showError('Start date must be today or in the future');
+      setSubmitting(false);
+      return;
+    }
+
+    if (endDate.isBefore(today)) {
+      showError('End date must be today or in the future');
+      setSubmitting(false);
+      return;
+    }
+
+    // Validate end date is after start date
+    if (endDate.isBefore(startDate)) {
+      showError('End date must be after or equal to start date');
+      setSubmitting(false);
+      return;
+    }
 
     try {
       await api.createAbsenceRequest(formData);
-      setSuccess('Absence request submitted successfully!');
+      showSuccess('Absence request submitted successfully!');
       setFormData({ startDate: '', endDate: '', reason: '' });
       setDialogOpen(false);
       loadAbsences();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to submit absence request');
+      showError(err.response?.data?.message || 'Failed to submit absence request');
     } finally {
       setSubmitting(false);
     }
@@ -80,20 +110,20 @@ const AbsenceRequests = () => {
   const handleApprove = async (id: number) => {
     try {
       await api.updateAbsenceStatus(id, { status: 'Approved' });
-      setSuccess('Absence request approved!');
+      showSuccess('Absence request approved!');
       loadAbsences();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to approve request');
+      showError(err.response?.data?.message || 'Failed to approve request');
     }
   };
 
   const handleReject = async (id: number) => {
     try {
       await api.updateAbsenceStatus(id, { status: 'Rejected' });
-      setSuccess('Absence request rejected!');
+      showSuccess('Absence request rejected!');
       loadAbsences();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to reject request');
+      showError(err.response?.data?.message || 'Failed to reject request');
     }
   };
 
@@ -119,15 +149,14 @@ const AbsenceRequests = () => {
         ) : null
       }
     >
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {success && <Alert severity="success" sx={{ mb: 2 }}>{success}</Alert>}
-
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
           <CircularProgress />
         </Box>
       ) : absences.length === 0 ? (
-        <Alert severity="info">No absence requests found.</Alert>
+        <Box sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
+          No absence requests found.
+        </Box>
       ) : (
         <TableContainer component={Paper} variant="outlined">
           <Table>
@@ -195,22 +224,27 @@ const AbsenceRequests = () => {
           <DialogContent>
             <Stack spacing={1} sx={{ mt: 1 }}>
               <Box sx={{ display: 'flex', gap: 2 }}>
-                <FormTextField
-                  label="Start Date"
-                  type="date"
-                  value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                  InputLabelProps={{ shrink: true }}
-                  required
-                />
-                <FormTextField
-                  label="End Date"
-                  type="date"
-                  value={formData.endDate}
-                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                  InputLabelProps={{ shrink: true }}
-                  required
-                />
+                <Box sx={{ flex: 1 }}>
+                  <FormDatePicker
+                    label="Start Date"
+                    value={formData.startDate || null}
+                    onChange={(value) => setFormData({ ...formData, startDate: value || '' })}
+                    disablePast
+                    required
+                    helperText="Must be today or in the future"
+                  />
+                </Box>
+                <Box sx={{ flex: 1 }}>
+                  <FormDatePicker
+                    label="End Date"
+                    value={formData.endDate || null}
+                    onChange={(value) => setFormData({ ...formData, endDate: value || '' })}
+                    disablePast
+                    minDate={formData.startDate ? dayjs(formData.startDate) : undefined}
+                    required
+                    helperText="Must be after or equal to start date"
+                  />
+                </Box>
               </Box>
               <FormTextField
                 label="Reason"

@@ -52,9 +52,9 @@ const DashboardPage = () => {
         Employees
       </Typography>
       <Typography variant="body2" color="text.secondary" gutterBottom sx={{ mb: 3 }}>
-        {user?.role === 'Manager' && 'You can view and edit all employee profiles.'}
-        {user?.role === 'Employee' && 'You can view your profile and request absences.'}
-        {user?.role === 'CoWorker' && 'You can view employee profiles and leave feedback.'}
+        {user?.role === 'Manager' && 'You can view and edit all employee profiles (Manager, Employee, CoWorker).'}
+        {user?.role === 'Employee' && 'You can only view and edit your own profile.'}
+        {user?.role === 'CoWorker' && 'You can view your own profile and all employee profiles, and leave feedback.'}
       </Typography>
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>

@@ -18,9 +18,10 @@ public class AuthService : IAuthService
 
     public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto request)
     {
+        // Support login with either username OR email
         var user = await _context.Users
             .Include(u => u.Employee)
-            .FirstOrDefaultAsync(u => u.Username == request.Username);
+            .FirstOrDefaultAsync(u => u.Username == request.Username || u.Email == request.Username);
 
         if (user == null)
             return null;
